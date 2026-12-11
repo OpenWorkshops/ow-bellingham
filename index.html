@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenWorkshops Bellingham — 3D Model</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.1.0/model-viewer.min.js" id="mv-script"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #eef1f5;
+      --panel-bg: rgba(20, 24, 32, 0.78);
+      --panel-border: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #38bdf8;
+      --btn-bg: rgba(255, 255, 255, 0.1);
+      --btn-hover: rgba(255, 255, 255, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 35%, #f8fafc 0%, #dce3ec 100%);
+      color: var(--text);
+    }
+
+    model-viewer {
+      width: 100%;
+      height: 100%;
+      display: block;
+      --poster-color: transparent;
+    }
+
+    .hud-title {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 10;
+      max-width: min(440px, calc(100vw - 32px));
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+      pointer-events: auto;
+    }
+
+    .hud-title h1 {
+      margin: 0 0 4px 0;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+    }
+
+    .hud-title p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .hud-toolbar {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: calc(100vw - 24px);
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+    }
+
+    .hud-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: var(--btn-bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .hud-btn:hover {
+      background: var(--btn-hover);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.97);
+    }
+
+    .hud-btn[aria-pressed="true"],
+    .hud-btn.active {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: rgba(56, 189, 248, 0.7);
+      color: #e0f2fe;
+    }
+
+    .hotspot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: background 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .room-hotspot {
+      cursor: pointer;
+    }
+
+    .room-hotspot:hover {
+      background: rgba(14, 116, 144, 0.92);
+      transform: scale(1.06);
+    }
+
+    .north-hotspot {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: rgba(250, 204, 21, 0.65);
+      color: #fde047;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    model-viewer.labels-hidden .hotspot {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .status-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(226, 232, 240, 0.72);
+      backdrop-filter: blur(4px);
+      transition: opacity 0.25s ease;
+    }
+
+    .status-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .status-card {
+      max-width: 440px;
+      padding: 18px 22px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.28);
+    }
+
+    .status-card h2 {
+      margin: 0 0 6px 0;
+      font-size: 16px;
+    }
+
+    .status-card p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      margin: 0 auto 12px auto;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 600px) {
+      .hud-title {
+        top: 10px;
+        left: 10px;
+        padding: 10px 12px;
+      }
+      .hud-title h1 { font-size: 13.5px; }
+      .hud-title p { font-size: 11px; }
+      .hud-toolbar {
+        bottom: 12px;
+        border-radius: 16px;
+        gap: 6px;
+      }
+      .hud-btn {
+        font-size: 12px;
+        padding: 6px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hud-title">
+    <h1>OpenWorkshops Bellingham &mdash; 3D Model</h1>
+    <p>Drag: orbit &middot; Right-drag: pan &middot; Scroll: zoom &middot; Click a room to focus</p>
+  </div>
+
+  <div class="hud-toolbar" role="toolbar" aria-label="Viewer controls">
+    <button class="hud-btn active" id="btn-iso" type="button">Isometric</button>
+    <button class="hud-btn" id="btn-top" type="button">Top-Down</button>
+    <button class="hud-btn active" id="btn-labels" type="button" aria-pressed="true">Labels</button>
+    <button class="hud-btn" id="btn-reset" type="button">Reset</button>
+  </div>
+
+  <div class="status-overlay" id="status-overlay" aria-live="polite">
+    <div class="status-card" id="status-card">
+      <div class="spinner" id="status-spinner"></div>
+      <h2 id="status-heading">Loading 3D model&hellip;</h2>
+      <p id="status-message">Loading 3D scene geometry.</p>
+    </div>
+  </div>
+
+  <model-viewer
+    id="viewer"
+    src="./3d-models/ow-bellingham-model_20261211.glb"
+    alt="OpenWorkshops Bellingham 3D facility cutaway model"
+    camera-controls
+    touch-action="pan-y"
+    interaction-prompt="none"
+    environment-image="neutral"
+    tone-mapping="neutral"
+    exposure="1.0"
+    shadow-intensity="0.65"
+    shadow-softness="0.8"
+    camera-orbit="32deg 55deg auto"
+    camera-target="5.8m 1.2m -11.4m"
+    field-of-view="35deg"
+    min-camera-orbit="auto 0deg 2m"
+    max-camera-orbit="auto 88deg auto"
+  >
+      <button class="hotspot room-hotspot" slot="hotspot-elec" data-position="1.6m 2.65m -20.8m" data-normal="0m 1m 0m" data-target="1.6m 1.0m -20.8m" type="button" title="Focus on Electronics / PC Lab">Electronics / PC Lab</button>
+      <button class="hotspot room-hotspot" slot="hotspot-lobby" data-position="4.65m 2.65m -20.8m" data-normal="0m 1m 0m" data-target="4.65m 1.0m -20.8m" type="button" title="Focus on Lobby / Storage">Lobby / Storage</button>
+      <button class="hotspot room-hotspot" slot="hotspot-tallshop" data-position="8.84m 3.4m -19.81m" data-normal="0m 1m 0m" data-target="8.84m 1.0m -19.81m" type="button" title="Focus on Tall Shop">Tall Shop</button>
+      <button class="hotspot room-hotspot" slot="hotspot-maint" data-position="0.84m 2.65m -17.68m" data-normal="0m 1m 0m" data-target="0.84m 1.0m -17.68m" type="button" title="Focus on Maint. Closet">Maint. Closet</button>
+      <button class="hotspot room-hotspot" slot="hotspot-vestibule" data-position="3.89m 2.65m -17.68m" data-normal="0m 1m 0m" data-target="3.89m 1.0m -17.68m" type="button" title="Focus on Vestibule">Vestibule</button>
+      <button class="hotspot room-hotspot" slot="hotspot-rr1" data-position="1.14m 2.65m -15.54m" data-normal="0m 1m 0m" data-target="1.14m 1.0m -15.54m" type="button" title="Focus on Restroom 1">Restroom 1</button>
+      <button class="hotspot room-hotspot" slot="hotspot-rr2" data-position="1.14m 2.65m -13.26m" data-normal="0m 1m 0m" data-target="1.14m 1.0m -13.26m" type="button" title="Focus on Restroom 2">Restroom 2</button>
+      <button class="hotspot room-hotspot" slot="hotspot-main" data-position="4.27m 2.65m -8.84m" data-normal="0m 1m 0m" data-target="4.27m 1.0m -8.84m" type="button" title="Focus on Main Open Area">Main Open Area</button>
+      <button class="hotspot room-hotspot" slot="hotspot-longshop" data-position="10.06m 2.65m -10.82m" data-normal="0m 1m 0m" data-target="10.06m 1.0m -10.82m" type="button" title="Focus on Long Shop">Long Shop</button>
+      <button class="hotspot room-hotspot" slot="hotspot-craft" data-position="3.24m 2.65m -1.83m" data-normal="0m 1m 0m" data-target="3.24m 1.0m -1.83m" type="button" title="Focus on Craft Room">Craft Room</button>
+      <button class="hotspot room-hotspot" slot="hotspot-print" data-position="8.38m 2.65m -1.83m" data-normal="0m 1m 0m" data-target="8.38m 1.0m -1.83m" type="button" title="Focus on Print Lab">Print Lab</button>
+      <div class="hotspot north-hotspot" slot="hotspot-north" data-position="5.79m 0.25m -23.93m" data-normal="0m 1m 0m">N &uarr;</div>
+  </model-viewer>
+
+  <script>
+    (function () {
+      const DEFAULT_ORBIT = '32deg 55deg auto';
+      const DEFAULT_TARGET = '5.8m 1.2m -11.4m';
+      const DEFAULT_FOV = '35deg';
+      const TOP_DOWN_ORBIT = '0deg 0.1deg auto';
+
+      const viewer = document.getElementById('viewer');
+      const overlay = document.getElementById('status-overlay');
+      const spinner = document.getElementById('status-spinner');
+      const statusHeading = document.getElementById('status-heading');
+      const statusMessage = document.getElementById('status-message');
+
+      const btnIso = document.getElementById('btn-iso');
+      const btnTop = document.getElementById('btn-top');
+      const btnLabels = document.getElementById('btn-labels');
+      const btnReset = document.getElementById('btn-reset');
+
+      function showError(heading, message) {
+        spinner.style.display = 'none';
+        statusHeading.textContent = heading;
+        statusMessage.textContent = message;
+        overlay.classList.remove('hidden');
+      }
+
+      const mvScript = document.getElementById('mv-script');
+      mvScript.addEventListener('error', function () {
+        showError(
+          '3D Viewer Script Unavailable',
+          'Could not load Google <model-viewer> from ajax.googleapis.com. Connect to the internet and reload this page to view the 3D model.'
+        );
+      });
+
+      setTimeout(function () {
+        if (!customElements.get('model-viewer') && !overlay.classList.contains('hidden')) {
+          if (!navigator.onLine) {
+            showError(
+              'Offline Mode Detected',
+              'The 3D viewer library could not be fetched from the CDN while offline. Connect to the internet and reload this page.'
+            );
+          }
+        }
+      }, 6000);
+
+      viewer.addEventListener('load', function () {
+        overlay.classList.add('hidden');
+      });
+
+      viewer.addEventListener('error', function (ev) {
+        showError('Failed to Render Model', 'An error occurred while loading the 3D scene.');
+        console.error('model-viewer error:', ev);
+      });
+
+      function setView(orbit, target, fov, activeBtn) {
+        viewer.cameraTarget = target;
+        viewer.cameraOrbit = orbit;
+        if (fov) viewer.fieldOfView = fov;
+        btnIso.classList.toggle('active', activeBtn === btnIso);
+        btnTop.classList.toggle('active', activeBtn === btnTop);
+      }
+
+      btnIso.addEventListener('click', function () {
+        setView(DEFAULT_ORBIT, DEFAULT_TARGET, DEFAULT_FOV, btnIso);
+      });
+
+      btnTop.addEventListener('click', function () {
+        setView(TOP_DOWN_ORBIT, DEFAULT_TARGET, DEFAULT_FOV, btnTop);
+      });
+
+      btnReset.addEventListener('click', function () {
+        setView(DEFAULT_ORBIT, DEFAULT_TARGET, DEFAULT_FOV, btnIso);
+        if (typeof viewer.jumpCameraToGoal === 'function') {
+          viewer.jumpCameraToGoal();
+        }
+      });
+
+      btnLabels.addEventListener('click', function () {
+        const hidden = viewer.classList.toggle('labels-hidden');
+        const pressed = !hidden;
+        btnLabels.setAttribute('aria-pressed', String(pressed));
+        btnLabels.classList.toggle('active', pressed);
+      });
+
+      document.querySelectorAll('.room-hotspot').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = btn.getAttribute('data-target');
+          if (!target) return;
+          viewer.cameraTarget = target;
+          viewer.cameraOrbit = '32deg 48deg 9m';
+          btnIso.classList.remove('active');
+          btnTop.classList.remove('active');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
